@@ -91,6 +91,7 @@
                         <th>Od</th>
                         <th>Do</th>
                         <th>Koszt</th>
+                        <th>Znizki / Zwyzki</th>
                         <th id="user-column" style="display:none;">Uzytkownik</th>
                     </tr>
                 </thead>
@@ -186,6 +187,7 @@
                         '<td>' + res.startDate + '</td>' +
                         '<td>' + res.endDate + '</td>' +
                         '<td>' + res.totalCost + ' PLN</td>' +
+                        '<td>' + (res.appliedDiscounts || 'Brak') + '</td>' +
                         (isAdmin ? '<td>' + res.username + '</td>' : '') +
                         '</tr>';
                 });
@@ -208,16 +210,19 @@
                 body: JSON.stringify(request)
             })
             .then(r => {
-                if (!r.ok) throw new Error('Blad rezerwacji');
+                if (!r.ok) return r.json().then(err => { throw new Error(err.error || 'Blad rezerwacji'); });
                 return r.json();
             })
             .then(data => {
-                showMessage('Rezerwacja utworzona! Koszt: ' + data.totalCost + ' PLN', 'success');
+                let msg = 'Rezerwacja utworzona! Koszt: ' + data.totalCost + ' PLN';
+                if (data.youngDriverSurcharge) msg += ' (zawiera zwyzke za mlody wiek +20%)';
+                if (data.appliedDiscounts && data.appliedDiscounts !== 'None') msg += ' | ' + data.appliedDiscounts;
+                showMessage(msg, 'success');
                 loadReservations();
                 loadCars();
             })
             .catch(err => {
-                showMessage('Blad: ' + err.message, 'error');
+                showMessage(err.message, 'error');
             });
         }
 

@@ -19,4 +19,6 @@ public class ReservationResponse {
     private LocalDate endDate;
     private BigDecimal totalCost;
     private String username;
+    private boolean youngDriverSurcharge;
+    private String appliedDiscounts;
 }
